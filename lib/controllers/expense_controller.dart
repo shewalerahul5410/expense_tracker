@@ -9,15 +9,18 @@ class ExpenseController extends ChangeNotifier {
   List<ExpenseModel> get expenses => _expenses;
 
   bool isLoading = false;
+  String? errorMessage;
 
   // ---------------- FETCH ----------------
   Future<void> fetchExpenses() async {
     isLoading = true;
+    errorMessage = null;
     notifyListeners();
 
     try {
       _expenses = await _apiService.getExpenses();
     } catch (e) {
+      errorMessage = "Failed to load expenses. Check your connection.";
       print("Error fetching expenses: $e");
     }
 
@@ -26,22 +29,28 @@ class ExpenseController extends ChangeNotifier {
   }
 
   // ---------------- ADD ----------------
-  Future<void> addExpense(ExpenseModel expense) async {
+  Future<bool> addExpense(ExpenseModel expense) async {
     try {
       await _apiService.addExpenses(expense);
       await fetchExpenses();
+      return true;
     } catch (e) {
-      print("Error adding expense: $e");
+      errorMessage = "Failed to add expense.";
+      notifyListeners();
+      return false;
     }
   }
 
   // ---------------- UPDATE ----------------
-  Future<void> updateExpense(String id, ExpenseModel expense) async {
+  Future<bool> updateExpense(String id, ExpenseModel expense) async {
     try {
       await _apiService.updateExpense(id, expense);
       await fetchExpenses();
+      return true;
     } catch (e) {
-      print("Error updating expense: $e");
+      errorMessage = "Failed to update expense.";
+      notifyListeners();
+      return false;
     }
   }
 

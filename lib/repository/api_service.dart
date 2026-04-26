@@ -8,7 +8,7 @@ class ApiService {
 
   // fetch all data from the database
   Future<List<ExpenseModel>> getExpenses() async {
-    final records = await pb.collection('expenses').getFullList(
+    final records = await pb.collection('expense').getFullList(
           sort: '-date',
         );
     return records.map((e) {
@@ -18,14 +18,14 @@ class ApiService {
 
   // add data in database
   Future<void> addExpenses(ExpenseModel expense) async {
-    await pb.collection('expenses').create(
+    await pb.collection('expense').create(
           body: expense.toMap(),
         );
   }
 
   // update data using the id
   Future<void> updateExpense(String id, ExpenseModel expense) async {
-    await pb.collection('expenses').update(
+    await pb.collection('expense').update(
           id,
           body: expense.toMap(),
         );
@@ -34,6 +34,6 @@ class ApiService {
 // delete data using the id
 Future<void> deleteExpense(String id) async
 {
-  await pb.collection('expenses').delete(id);
+  await pb.collection('expense').delete(id);
 }
 }

@@ -20,6 +20,7 @@ class _AddEditExpenseViewState extends State<AddEditExpenseView> {
 
   String _category = "Food";
   DateTime _selectedDate = DateTime.now();
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -137,26 +138,46 @@ class _AddEditExpenseViewState extends State<AddEditExpenseView> {
 
                 // Save Button
                 ElevatedButton(
-                  onPressed: () async {
-                    if (_formKey.currentState!.validate()) {
-                      final amount = double.tryParse(_amountController.text) ?? 0.0;
-                      final expense = ExpenseModel(
-                        id: widget.expense?.id,
-                        title: _titleController.text,
-                        amount: amount,
-                        category: _category,
-                        date: _selectedDate,
-                      );
+                  onPressed: _isSaving
+                      ? null
+                      : () async {
+                          if (_formKey.currentState!.validate()) {
+                            setState(() => _isSaving = true);
 
-                      if (widget.expense == null) {
-                        await controller.addExpense(expense);
-                      } else {
-                        await controller.updateExpense(
-                            widget.expense!.id!, expense);
-                      }
-                      if (mounted) Navigator.pop(context);
-                    }
-                  },
+                            final amount =
+                                double.tryParse(_amountController.text) ?? 0.0;
+                            final expense = ExpenseModel(
+                              id: widget.expense?.id,
+                              title: _titleController.text,
+                              amount: amount,
+                              category: _category,
+                              date: _selectedDate,
+                            );
+
+                            bool success;
+                            if (widget.expense == null) {
+                              success = await controller.addExpense(expense);
+                            } else {
+                              success = await controller.updateExpense(
+                                  widget.expense!.id!, expense);
+                            }
+
+                            if (mounted) {
+                              if (success) {
+                                Navigator.pop(context);
+                              } else {
+                                setState(() => _isSaving = false);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(controller.errorMessage ??
+                                        "Failed to save expense"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            }
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     backgroundColor: Theme.of(context).colorScheme.primary,
@@ -165,10 +186,22 @@ class _AddEditExpenseViewState extends State<AddEditExpenseView> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text(
-                    widget.expense == null ? "Save Expense" : "Update Expense",
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          widget.expense == null
+                              ? "Save Expense"
+                              : "Update Expense",
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
                 ),
               ],
             ),

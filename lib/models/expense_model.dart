@@ -28,10 +28,17 @@ class ExpenseModel {
   factory ExpenseModel.fromMap(Map<String, dynamic> map, {String? id}) {
     return ExpenseModel(
       id: id ?? map['id'],
-      title: map['title'] ?? '',
-      amount: (map['amount'] as num).toDouble(),
-      category: map['category'] ?? 'Other',
-      date: map['date'] is String ? DateTime.parse(map['date']) : map['date'],
+      title: map['title']?.toString() ?? '',
+      amount: (map['amount'] is num) ? (map['amount'] as num).toDouble() : 0.0,
+      category: map['category']?.toString() ?? 'Other',
+      date: _parseDate(map['date']),
     );
   }
-}
+
+  static DateTime _parseDate(dynamic date) {
+    if (date == null) return DateTime.now();
+    if (date is DateTime) return date;
+    if (date is String) return DateTime.tryParse(date) ?? DateTime.now();
+    return DateTime.now();
+  }
+  }
